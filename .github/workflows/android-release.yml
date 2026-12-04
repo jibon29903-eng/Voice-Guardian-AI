@@ -66,12 +66,16 @@ jobs:
         run: gradle :app:minifyReleaseWithR8 --no-daemon
 
       - name: Build Signed Release APK & AAB (when keystore secrets are configured)
-        if: ${{ secrets.RELEASE_KEYSTORE_BASE64 != '' && secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
         env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 -d > my-upload-key.jks
+          if [ -z "$RELEASE_KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "No keystore secrets configured, skipping release build."
+            exit 0
+          fi
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
           KEYSTORE_PATH="$PWD/my-upload-key.jks" gradle :app:assembleRelease :app:bundleRelease --no-daemon
 
       - name: Prepare Full Package & SHA-256 Checksum
