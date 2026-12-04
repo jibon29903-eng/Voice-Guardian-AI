@@ -33,9 +33,6 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Set up Android SDK & Licenses
-        uses: android-actions/setup-android@v3
-
       - name: Accept Android SDK Licenses & Pre-install SDK 36
         run: |
           if [ -n "${ANDROID_HOME:-}" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
